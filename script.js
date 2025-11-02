@@ -1,7 +1,7 @@
 // Duck Gallery - Interactive JavaScript
 
 // API Configuration
-const API_BASE = 'https://random-d.uk/api/v2';
+const API_PROXY = 'api.php';
 let currentDuckType = 'jpg';
 
 // State Management
@@ -166,7 +166,7 @@ async function loadRandomDuck() {
     if (spinner) spinner.style.display = 'block';
     
     try {
-        const response = await fetch(`${API_BASE}/random?type=${currentDuckType}`);
+        const response = await fetch(`${API_PROXY}?action=random&type=${currentDuckType}`);
         const data = await response.json();
         
         // Preload image
@@ -202,7 +202,7 @@ async function initializeGallery() {
     
     // Load gallery data
     try {
-        const response = await fetch(`${API_BASE}/list`);
+        const response = await fetch(`${API_PROXY}?action=list`);
         state.galleryData = await response.json();
         
         // Load initial JPG gallery
