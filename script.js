@@ -167,6 +167,11 @@ async function loadRandomDuck() {
     
     try {
         const response = await fetch(`${API_PROXY}?action=random&type=${currentDuckType}`);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
         const data = await response.json();
         
         // Preload image
@@ -176,6 +181,10 @@ async function loadRandomDuck() {
             img.classList.add('loaded');
             if (spinner) spinner.style.display = 'none';
             if (info) info.textContent = data.message || 'Enjoy this random duck!';
+        };
+        tempImg.onerror = () => {
+            if (info) info.textContent = 'Image failed to load. Try again!';
+            if (spinner) spinner.style.display = 'none';
         };
         tempImg.src = data.url;
         
@@ -203,6 +212,11 @@ async function initializeGallery() {
     // Load gallery data
     try {
         const response = await fetch(`${API_PROXY}?action=list`);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
         state.galleryData = await response.json();
         
         // Load initial JPG gallery
@@ -213,12 +227,29 @@ async function initializeGallery() {
         
     } catch (error) {
         console.error('Error loading gallery list:', error);
+        
+        // Show user-facing error message
+        const galleryGrid = document.getElementById('gallery-grid');
+        const gifsGrid = document.getElementById('gifs-grid');
+        
+        if (galleryGrid) {
+            galleryGrid.innerHTML = '<p style="text-align: center; padding: 2rem; color: var(--accent-orange);">Oops! Could not load gallery. Please try refreshing the page.</p>';
+        }
+        
+        if (gifsGrid) {
+            gifsGrid.innerHTML = '<p style="text-align: center; padding: 2rem; color: var(--accent-orange);">Oops! Could not load GIFs. Please try refreshing the page.</p>';
+        }
     }
 }
 
 function loadGallery(type) {
     const grid = document.getElementById('gallery-grid');
-    if (!grid || !state.galleryData) return;
+    if (!grid) return;
+    
+    if (!state.galleryData) {
+        grid.innerHTML = '<p style="text-align: center; padding: 2rem; color: var(--accent-orange);">Gallery data not available. Please refresh the page.</p>';
+        return;
+    }
     
     const items = type === 'jpg' ? state.galleryData.images : state.galleryData.gifs;
     
