@@ -1,3 +1,8 @@
+<?php
+require_once 'auth.php';
+requireAuth();
+$user = getCurrentUser();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +13,15 @@
 </head>
 <body>
     <div class="background-pattern"></div>
+    
+    <!-- User Profile Bar -->
+    <div class="user-profile-bar">
+        <div class="user-info">
+            <span class="user-avatar">👤</span>
+            <span class="user-name">Welcome, <?php echo htmlspecialchars($user['username']); ?>!</span>
+        </div>
+        <a href="logout.php" class="btn-logout">Logout</a>
+    </div>
     
     <!-- Main Header -->
     <header class="main-header">
